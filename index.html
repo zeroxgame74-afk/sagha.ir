@@ -1,1 +1,740 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>sagha.ir | پخش‌کننده مداحی حرفه‌ای</title>
+    <!-- Font Awesome 6 (Free CDN) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Font: Vazirmatn (Modern Persian) - Bold for all text -->
+    <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
+        body {
+            /* استفاده از فونت وزیر با وزن bold (700) برای تمام متن‌ها */
+            font-family: 'Vazirmatn', sans-serif;
+            font-weight: 700;
+            background: linear-gradient(145deg, #10151f 0%, #0a0e16 100%);
+            color: #eef5ff;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        /* container اصلی - جلو شیشه‌ای */
+        .glass-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(25, 35, 55, 0.65);
+            backdrop-filter: blur(14px);
+            border-radius: 2.5rem;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(66, 153, 225, 0.2);
+            overflow: hidden;
+            padding: 1.8rem 2rem;
+            transition: all 0.3s;
+        }
+
+        /* هدر با تم ابی و خاکستری درخشان */
+        .hero {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.4);
+            padding-bottom: 1rem;
+        }
+
+        .logo-area h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #3b82f6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-area p {
+            color: #9ca3af;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .now-playing-badge {
+            background: #1e293bb3;
+            padding: 0.5rem 1.2rem;
+            border-radius: 60px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            backdrop-filter: blur(4px);
+            border: 1px solid #3b82f680;
+            font-weight: 700;
+        }
+
+        .now-playing-badge i {
+            color: #3b82f6;
+            font-size: 1.3rem;
+            animation: pulse 1.5s infinite;
+        }
+
+        .track-name-mini {
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        /* بخش اصلی دو ستونه */
+        .main-dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 2rem;
+            margin: 2rem 0 1.8rem;
+        }
+
+        /* پنل لیست مداحی (راست) - کارت‌های خاکستری مدرن */
+        .playlist-section {
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 1.8rem;
+            padding: 1.2rem 0.8rem 1.2rem 0.8rem;
+            backdrop-filter: blur(8px);
+            border: 1px solid #334155;
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0 1rem 1rem 1rem;
+            font-weight: 800;
+            font-size: 1.3rem;
+            border-bottom: 1px dashed #2d3a5e;
+            margin-bottom: 1rem;
+        }
+
+        .section-title i {
+            color: #3b82f6;
+            font-size: 1.5rem;
+        }
+
+        .track-list {
+            max-height: 460px;
+            overflow-y: auto;
+            padding-left: 5px;
+            scrollbar-width: thin;
+        }
+
+        .track-item {
+            background: #1e293b80;
+            margin: 8px 12px;
+            padding: 12px 18px;
+            border-radius: 1.2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-right: 4px solid transparent;
+            backdrop-filter: blur(4px);
+            font-weight: 700;
+        }
+
+        .track-item:hover {
+            background: #2d3a5ecc;
+            transform: translateX(-5px);
+        }
+
+        .track-item.active {
+            background: linear-gradient(95deg, #1e3a8a60, #1e293b);
+            border-right: 4px solid #3b82f6;
+            box-shadow: 0 4px 12px rgba(59,130,246,0.2);
+        }
+
+        .track-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .track-title {
+            font-weight: 800;
+            font-size: 1rem;
+        }
+
+        .track-artist {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            font-weight: 700;
+        }
+
+        .track-duration {
+            font-size: 0.75rem;
+            font-family: monospace;
+            background: #0f172a;
+            padding: 3px 8px;
+            border-radius: 30px;
+            font-weight: 700;
+        }
+
+        /* پنل پلیر (سمت چپ) - پخش کننده خفن */
+        .player-section {
+            background: rgba(10, 15, 27, 0.7);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            backdrop-filter: blur(12px);
+            border: 1px solid #2c3e66;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .cover-art {
+            background: linear-gradient(145deg, #1e2a44, #0f172a);
+            width: 150px;
+            height: 150px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 20px 30px -10px black;
+            border: 1px solid #3b82f640;
+        }
+
+        .cover-art i {
+            font-size: 4.5rem;
+            color: #3b82f6;
+            filter: drop-shadow(0 0 6px #3b82f6);
+        }
+
+        .current-track-detail {
+            text-align: center;
+            margin-bottom: 1.2rem;
+        }
+
+        .current-track-detail h3 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .current-track-detail p {
+            color: #a0b3d9;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        /* progress bar */
+        .progress-area {
+            width: 100%;
+            margin: 1rem 0;
+        }
+
+        .progress-time {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: #a3b3d8;
+            margin-bottom: 5px;
+            font-weight: 700;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #2d3a5e;
+            border-radius: 10px;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #3b82f6, #93c5fd);
+            border-radius: 10px;
+            position: relative;
+        }
+
+        /* controls */
+        .controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 2rem;
+            margin: 1rem 0;
+        }
+
+        .ctrl-btn {
+            background: #1f2a44;
+            border: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+            font-weight: 700;
+        }
+
+        .ctrl-btn:hover {
+            background: #3b82f6;
+            transform: scale(1.05);
+        }
+
+        .play-btn {
+            background: #3b82f6;
+            width: 64px;
+            height: 64px;
+            font-size: 1.8rem;
+            box-shadow: 0 0 15px #3b82f6aa;
+        }
+
+        .volume-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: #0f172a80;
+            padding: 5px 12px;
+            border-radius: 40px;
+            margin-top: 8px;
+            font-weight: 700;
+        }
+
+        .volume-box i {
+            color: #60a5fa;
+        }
+
+        input[type="range"] {
+            width: 100px;
+            height: 4px;
+            -webkit-appearance: none;
+            background: #334155;
+            border-radius: 5px;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 12px;
+            height: 12px;
+            background: #3b82f6;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        /* واکنشگرایی */
+        @media (max-width: 880px) {
+            .main-dashboard {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            .glass-container {
+                padding: 1.2rem;
+            }
+            .hero {
+                flex-direction: column;
+                align-items: start;
+                gap: 12px;
+            }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; text-shadow: 0 0 0px #3b82f6;}
+            100% { opacity: 1; text-shadow: 0 0 5px #3b82f6;}
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.7rem;
+            color: #5b6e8c;
+            margin-top: 1rem;
+            border-top: 1px solid #1f2a44;
+            padding-top: 1rem;
+            font-weight: 700;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 10px;
+        }
+
+        /* تمام متن‌ها bold هستند، این تضمین نهایی */
+        button, span, div, p, h1, h2, h3, h4, a, li {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+
+<div class="glass-container">
+    <div class="hero">
+        <div class="logo-area">
+            <h1><i class="fas fa-quran" style="color:#3b82f6;"></i> sagha.ir</h1>
+            <p>پخش آنلاین مداحی‌های ماندگار | حس و حال عاشورایی</p>
+        </div>
+        <div class="now-playing-badge">
+            <i class="fas fa-head-side-headphones"></i>
+            <span class="track-name-mini" id="nowPlayingMini">در حال پخش ...</span>
+        </div>
+    </div>
+
+    <div class="main-dashboard">
+        <!-- سمت راست: لیست مداحی ها (تم خاکستری-ابی) -->
+        <div class="playlist-section">
+            <div class="section-title">
+                <i class="fas fa-music"></i>
+                <span>فهرست مداحی‌های ماندگار</span>
+            </div>
+            <div class="track-list" id="trackListContainer">
+                <!-- دینامیک از js تولید میشه -->
+            </div>
+        </div>
+
+        <!-- سمت چپ: پلیر حرفه ای -->
+        <div class="player-section">
+            <div class="cover-art">
+                <i class="fas fa-microphone-alt"></i>
+            </div>
+            <div class="current-track-detail">
+                <h3 id="currentTrackTitle">حضرت ابوالفضل (ع)</h3>
+                <p id="currentTrackArtist">حاج محمود کریمی</p>
+            </div>
+
+            <div class="progress-area">
+                <div class="progress-time">
+                    <span id="currentTime">00:00</span>
+                    <span id="duration">00:00</span>
+                </div>
+                <div class="progress-bar-bg" id="progressBarBg">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <div class="controls">
+                <button class="ctrl-btn" id="prevBtn"><i class="fas fa-backward-step"></i></button>
+                <button class="ctrl-btn play-btn" id="playPauseBtn"><i class="fas fa-play"></i></button>
+                <button class="ctrl-btn" id="nextBtn"><i class="fas fa-forward-step"></i></button>
+            </div>
+
+            <div class="volume-box">
+                <i class="fas fa-volume-up"></i>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.01" value="0.75">
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-dharmachakra"></i>  یا حسین (ع) | تمامی مداحی ها با کیفیت عالی تقدیم به عاشقان اهل بیت | sagha.ir
+    </footer>
+</div>
+
+<script>
+    // ---------- لیست مداحی ها (نمونه با کیفیت بالا) ----------
+    const tracks = [
+        {
+            id: 1,
+            title: "ای علمدار حرم",
+            artist: "حاج میثم مطیعی",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",
+            duration: "03:24"
+        },
+        {
+            id: 2,
+            title: "ماه محرم",
+            artist: "حاج محمود کریمی",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",
+            duration: "04:12"
+        },
+        {
+            id: 3,
+            title: "سقای دشت کربلا",
+            artist: "حاج مهدی رسولی",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",
+            duration: "05:05"
+        },
+        {
+            id: 4,
+            title: "روز عاشورا",
+            artist: "حاج منصور ارضی",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3",
+            duration: "03:48"
+        },
+        {
+            id: 5,
+            title: "زمین کربلا",
+            artist: "حاج سید مجید بنی‌فاطمه",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3",
+            duration: "04:30"
+        },
+        {
+            id: 6,
+            title: "یا زهرا (س)",
+            artist: "حاج مهدی سلحشور",
+            src: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3",
+            duration: "03:56"
+        }
+    ];
+
+    // متغیرهای پلیر
+    let currentTrackIndex = 0;
+    let isPlaying = false;
+    let audio = new Audio();
+    let currentTrackObj = tracks[currentTrackIndex];
+
+    // عناصر DOM
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const volumeSlider = document.getElementById('volumeSlider');
+    const progressFill = document.getElementById('progressFill');
+    const progressBarBg = document.getElementById('progressBarBg');
+    const currentTimeSpan = document.getElementById('currentTime');
+    const durationSpan = document.getElementById('duration');
+    const currentTrackTitleSpan = document.getElementById('currentTrackTitle');
+    const currentTrackArtistSpan = document.getElementById('currentTrackArtist');
+    const nowPlayingMiniSpan = document.getElementById('nowPlayingMini');
+    const trackListContainer = document.getElementById('trackListContainer');
+
+    // Helper: فرمت زمان (ثانیه به mm:ss)
+    function formatTime(seconds) {
+        if (isNaN(seconds)) return "00:00";
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    // بارگذاری ترک جدید
+    function loadTrack(index) {
+        if (index < 0) index = 0;
+        if (index >= tracks.length) index = tracks.length - 1;
+        currentTrackIndex = index;
+        currentTrackObj = tracks[currentTrackIndex];
+        audio.src = currentTrackObj.src;
+        audio.load();
+        // آپدیت اطلاعات ظاهری
+        currentTrackTitleSpan.innerText = currentTrackObj.title;
+        currentTrackArtistSpan.innerText = currentTrackObj.artist;
+        nowPlayingMiniSpan.innerText = `${currentTrackObj.title} - ${currentTrackObj.artist}`;
+        durationSpan.innerText = currentTrackObj.duration;
+        // ریست progress و time
+        progressFill.style.width = "0%";
+        currentTimeSpan.innerText = "00:00";
+        // اگر هنگام لود در حالت پخش بودیم دوباره پخش رو شروع کن
+        if (isPlaying) {
+            audio.play().catch(e => console.log("AutoPlay failed:", e));
+        }
+        // تغییر کلاس active در لیست
+        highlightActiveTrack();
+    }
+
+    // هایلایت آهنگ فعال
+    function highlightActiveTrack() {
+        const allItems = document.querySelectorAll('.track-item');
+        allItems.forEach((item, idx) => {
+            if (idx === currentTrackIndex) {
+                item.classList.add('active');
+            } else {
+                item.classList.remove('active');
+            }
+        });
+    }
+
+    // پخش یا توقف
+    function togglePlayPause() {
+        if (isPlaying) {
+            audio.pause();
+            playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+            isPlaying = false;
+        } else {
+            audio.play().catch(err => {
+                console.warn("Play error, maybe autoplay policy:", err);
+                // در صورت خطا شبیه سازی نشه
+            });
+            playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+            isPlaying = true;
+        }
+    }
+
+    // آهنگ بعدی
+    function nextTrack() {
+        if (currentTrackIndex + 1 < tracks.length) {
+            currentTrackIndex++;
+        } else {
+            currentTrackIndex = 0; // لوپ
+        }
+        loadTrack(currentTrackIndex);
+        if (isPlaying) {
+            audio.play().catch(e => console.log(e));
+        } else {
+            // اگر پلیر متوقف بود ولی بعد از تغییر کاربر انتظار داره بشنوه؟ راحت دکمه پخش رو آپدیت کن اما برای تجربه بهتر شروع خودکار نمیکنیم مگر اینکه پرچم پخش فعال باشه
+            // در صورتی که نمیخوای خودکار پخش شه، کاری نمیکنیم.
+        }
+        // اگر قبلا متوقف بود ولی با next ما معمولا میخوایم پخش بشه؟ بصورت حرفه‌ای وقتی بعدی میزنه حتما پخش کن.
+        if (!isPlaying) {
+            togglePlayPause(); // شروع پخش خودکار با کلیک next
+        } else {
+            // already playing
+        }
+    }
+
+    // آهنگ قبلی
+    function prevTrack() {
+        if (currentTrackIndex - 1 >= 0) {
+            currentTrackIndex--;
+        } else {
+            currentTrackIndex = tracks.length - 1;
+        }
+        loadTrack(currentTrackIndex);
+        if (!isPlaying) {
+            togglePlayPause();
+        } else {
+            audio.play().catch(e => console.log(e));
+        }
+    }
+
+    // به روزرسانی نوار پیشرفت از رویداد timeupdate
+    function updateProgress() {
+        if (audio.duration && !isNaN(audio.duration)) {
+            const percent = (audio.currentTime / audio.duration) * 100;
+            progressFill.style.width = percent + "%";
+            currentTimeSpan.innerText = formatTime(audio.currentTime);
+            // در صورت لزوم زمان کل رو آپدیت کن اگه تغییر کرد (گاهی در برخی فایل ها duration بعد از لود درست ست میشود)
+            if (audio.duration && durationSpan.innerText === "00:00") {
+                durationSpan.innerText = formatTime(audio.duration);
+            }
+        } else {
+            progressFill.style.width = "0%";
+        }
+    }
+
+    // ست کردن زمان با کلیک روی نوار پیشرفت
+    function setProgress(e) {
+        const rect = progressBarBg.getBoundingClientRect();
+        const clickX = e.clientX - rect.left;
+        const widthPercent = clickX / rect.width;
+        if (audio.duration && !isNaN(audio.duration)) {
+            audio.currentTime = widthPercent * audio.duration;
+        }
+    }
+
+    // رویدادهای صوتی
+    function onAudioEnded() {
+        // رفتن به آهنگ بعدی
+        nextTrack();
+    }
+
+    function onAudioLoadedMetadata() {
+        durationSpan.innerText = formatTime(audio.duration);
+        if (isPlaying) {
+            audio.play().catch(e=>console.log(e));
+        }
+    }
+
+    function onAudioPlay() {
+        isPlaying = true;
+        playPauseBtn.innerHTML = '<i class="fas fa-pause"></i>';
+    }
+
+    function onAudioPause() {
+        isPlaying = false;
+        playPauseBtn.innerHTML = '<i class="fas fa-play"></i>';
+    }
+
+    // تنظیم صدا
+    function setVolume(value) {
+        audio.volume = value;
+        volumeSlider.value = value;
+    }
+
+    // رندر لیست پخش
+    function renderPlaylist() {
+        trackListContainer.innerHTML = "";
+        tracks.forEach((track, idx) => {
+            const trackDiv = document.createElement('div');
+            trackDiv.classList.add('track-item');
+            if (idx === currentTrackIndex) trackDiv.classList.add('active');
+            trackDiv.innerHTML = `
+                <div class="track-info">
+                    <span class="track-title">${escapeHtml(track.title)}</span>
+                    <span class="track-artist">${escapeHtml(track.artist)}</span>
+                </div>
+                <div class="track-duration">${track.duration}</div>
+            `;
+            trackDiv.addEventListener('click', () => {
+                if (currentTrackIndex === idx && isPlaying) {
+                    // اگر همون آهنگ بود پلی یا مکث نمی‌کنیم؟ معمولا با کلیک روی آهنگ فعلی پخش قطع شود یا ... ما ترجیحا آهنگ رو شروع مجدد می‌کنیم یا پلی میکنیم
+                    // ولی بهتره اگه همونه کاری نکنه؟ ولی برای تجربه بهتر: آهنگ رو از نو پخش کن
+                    audio.currentTime = 0;
+                    if (!isPlaying) togglePlayPause();
+                    else audio.play();
+                } else {
+                    currentTrackIndex = idx;
+                    loadTrack(currentTrackIndex);
+                    if (!isPlaying) togglePlayPause();
+                    else audio.play();
+                }
+            });
+            trackListContainer.appendChild(trackDiv);
+        });
+        highlightActiveTrack();
+    }
+
+    // prevent XSS ساده
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // تابع مقداردهی اولیه
+    function initPlayer() {
+        renderPlaylist();
+        loadTrack(0);
+        audio.volume = 0.75;
+        volumeSlider.value = 0.75;
+
+        // افزودن event listener ها
+        playPauseBtn.addEventListener('click', togglePlayPause);
+        prevBtn.addEventListener('click', prevTrack);
+        nextBtn.addEventListener('click', nextTrack);
+        volumeSlider.addEventListener('input', (e) => setVolume(e.target.value));
+        progressBarBg.addEventListener('click', setProgress);
+        audio.addEventListener('timeupdate', updateProgress);
+        audio.addEventListener('ended', onAudioEnded);
+        audio.addEventListener('loadedmetadata', onAudioLoadedMetadata);
+        audio.addEventListener('play', onAudioPlay);
+        audio.addEventListener('pause', onAudioPause);
+        // در صورت خطای پخش به دلیل لینک تست (اما لینک های sample soundhelix کار می‌کنند)
+        audio.addEventListener('error', (e) => {
+            console.warn("خطا در پخش فایل صوتی، ممکن است لینک نمونه موقت محدودیت داشته باشد.");
+            alert("توجه: فایل نمونه با کیفیت تستی می‌باشد. در نسخه واقعی با لینک مداحی معتبر جایگزین کنید.");
+        });
+    }
+
+    // شروع برنامه
+    initPlayer();
+</script>
+</body>
+  </html>
